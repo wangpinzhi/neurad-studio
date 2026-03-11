@@ -31,6 +31,19 @@ from nerfstudio.pipelines.base_pipeline import Pipeline
 from nerfstudio.utils.rich_utils import CONSOLE
 
 
+def _torch_load_compat(path: Path, map_location: str = "cpu"):
+    """Load checkpoints across PyTorch versions.
+
+    PyTorch >=2.6 changed torch.load default to weights_only=True, which breaks
+    older full checkpoints used by this project. We opt into weights_only=False
+    for trusted local checkpoints and fall back for older torch versions.
+    """
+    try:
+        return torch.load(path, map_location=map_location, weights_only=False)
+    except TypeError:
+        return torch.load(path, map_location=map_location)
+
+
 def eval_load_checkpoint(
     config: TrainerConfig, pipeline: Pipeline, strict: bool = True, ignore_keys: List = []
 ) -> Tuple[Path, int]:
@@ -60,7 +73,7 @@ def eval_load_checkpoint(
         load_step = config.load_step
     load_path = config.load_dir / f"step-{load_step:09d}.ckpt"
     assert load_path.exists(), f"Checkpoint {load_path} does not exist"
-    loaded_state = torch.load(load_path, map_location="cpu")
+    loaded_state = _torch_load_compat(load_path, map_location="cpu")
     for key in ignore_keys:
         loaded_state["pipeline"].pop(key, None)
 

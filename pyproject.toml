@@ -14,7 +14,7 @@ classifiers = [
     "Programming Language :: Python",
 ]
 dependencies = [
-    "numpy<2.0",
+    "numpy",
     "appdirs>=1.4",
     "av>=9.2.0",
     "awscli>=1.31.10",
@@ -73,7 +73,7 @@ dependencies = [
     "pandaset@git+https://github.com/scaleapi/pandaset-devkit.git#egg=pandaset&subdirectory=python",
     "av2==0.2.1",
     "fastapi[all]==0.110",
-    "numba==0.57",
+    "numba",
 ]
 
 [project.optional-dependencies]

@@ -165,7 +165,7 @@ class SplatADModelConfig(ADModelConfig):
     """Whether to randomize the background color."""
     num_downscales: int = 2
     """at the beginning, resolution is 1/2^d, where d is this number"""
-    strategy: Literal["default", "mcmc"] = "mcmc"
+    strategy: Literal["default", "mcmc"] = "default"
     """Strategy to use for the optimization"""
     cull_alpha_thresh: float = 0.1
     """threshold of opacity for culling gaussians. One can set it to a lower value (e.g. 0.005) for higher quality."""

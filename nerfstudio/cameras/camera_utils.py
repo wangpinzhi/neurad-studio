@@ -298,19 +298,19 @@ def unitquat_to_rotvec(quat, shortest_arc=True):
     Converts unit quaternion into rotation vector representation.
 
     Based on the representation of a rotation of angle :math:`{\\theta}` and unit axis :math:`(x,y,z)`
-    by the unit quaternions :math:`\pm [\sin({\\theta} / 2) (x i + y j + z k) + \cos({\\theta} / 2)]`.
+    by the unit quaternions :math:`\\pm [\\sin({\\theta} / 2) (x i + y j + z k) + \\cos({\\theta} / 2)]`.
 
     Args:
         quat (...x4 tensor, XYZW convention): batch of unit quaternions.
             No normalization is applied before computation.
         shortest_arc (bool): if True, the function returns the smallest rotation vectors corresponding
-            to the input 3D rotations, i.e. rotation vectors with a norm smaller than :math:`\pi`.
-            If False, the function may return rotation vectors of norm larger than :math:`\pi`, depending on the sign of the input quaternions.
+            to the input 3D rotations, i.e. rotation vectors with a norm smaller than :math:`\\pi`.
+            If False, the function may return rotation vectors of norm larger than :math:`\\pi`, depending on the sign of the input quaternions.
     Returns:
         batch of rotation vectors (...x3 tensor).
     Note:
         Behavior is undefined for inputs ``quat=torch.as_tensor([0.0, 0.0, 0.0, -1.0])`` and ``shortest_arc=False``,
-        as any rotation vector of angle :math:`2 \pi` could be a valid representation in such case.
+        as any rotation vector of angle :math:`2 \\pi` could be a valid representation in such case.
     """
     batch_shape = quat.shape[:-1]
     quat = quat.reshape((-1, 4))

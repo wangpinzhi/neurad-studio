@@ -33,7 +33,7 @@ import torch
 from rich import box, style
 from rich.panel import Panel
 from rich.table import Table
-from torch.cuda.amp.grad_scaler import GradScaler
+from torch.amp.grad_scaler import GradScaler
 
 from nerfstudio.configs.base_config import InstantiateConfig
 from nerfstudio.configs.experiment_config import ExperimentConfig
@@ -52,6 +52,18 @@ from nerfstudio.viewer_legacy.server.viewer_state import ViewerLegacyState
 
 TRAIN_INTERATION_OUTPUT = Tuple[torch.Tensor, Dict[str, torch.Tensor], Dict[str, torch.Tensor]]
 TORCH_DEVICE = str
+
+
+def _torch_load_compat(path: Path, map_location: str = "cpu"):
+    """Load checkpoints across PyTorch versions.
+
+    PyTorch >=2.6 defaults to weights_only=True; training checkpoints in this
+    project are full-state dicts and require weights_only=False.
+    """
+    try:
+        return torch.load(path, map_location=map_location, weights_only=False)
+    except TypeError:
+        return torch.load(path, map_location=map_location)
 
 
 @dataclass
@@ -465,7 +477,7 @@ class Trainer:
                 load_step = sorted(int(x[x.find("-") + 1 : x.find(".")]) for x in os.listdir(load_dir))[-1]
             load_path: Path = load_dir / f"step-{load_step:09d}.ckpt"
             assert load_path.exists(), f"Checkpoint {load_path} does not exist"
-            loaded_state = torch.load(load_path, map_location="cpu")
+            loaded_state = _torch_load_compat(load_path, map_location="cpu")
             loaded_state["step"] = (
                 self.config.training_start_step if self.config.training_start_step is not None else loaded_state["step"]
             )
@@ -480,7 +492,7 @@ class Trainer:
             CONSOLE.print(f"Done loading Nerfstudio checkpoint from {load_path}")
         elif load_checkpoint is not None:
             assert load_checkpoint.exists(), f"Checkpoint {load_checkpoint} does not exist"
-            loaded_state = torch.load(load_checkpoint, map_location="cpu")
+            loaded_state = _torch_load_compat(load_checkpoint, map_location="cpu")
             loaded_state["step"] = (
                 self.config.training_start_step if self.config.training_start_step is not None else loaded_state["step"]
             )
